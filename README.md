@@ -1,9 +1,21 @@
-# Adspirer for Perplexity
+# Adspirer Advertising Agents for Perplexity
 
-AI advertising agent for growing your business. Create, analyze, and optimize ad campaigns across Google, Meta, TikTok, LinkedIn, Amazon, and ChatGPT Ads—with your approval.
+Create, manage and optimize ad campaigns on Google Ads, Meta Ads (Facebook and Instagram), LinkedIn Ads, TikTok Ads and Amazon Ads, and get performance reports, ROAS and wasted ad spend analysis.
+
+## Overview
+
+- Report Google Ads and Meta Ads performance by campaign: spend, clicks, conversions, CPA and ROAS
+- Pull LinkedIn Ads, TikTok Ads, Amazon Ads and ChatGPT Ads reports
+- Find wasted ad spend, search terms and keywords that don't convert, and creative fatigue
+- Do keyword research and audience targeting research, and see what competitors are advertising
+- Create Google Search, Performance Max, YouTube and Demand Gen campaigns, and image, video and carousel ads on Meta, LinkedIn and TikTok, always paused for review
+- Run campaigns on Amazon Ads, Walmart Connect and Microsoft Advertising (Bing Ads)
+- Audit conversion tracking and diagnose why ads aren't producing sales
+- Compare ad results with Google Analytics 4, Search Console, Tag Manager and Klaviyo
+- Schedule performance reports and alerts, across multiple brands and client accounts
 
 This package connects Perplexity to the hosted Adspirer MCP server and gives its agent the
-skills to use it well. It covers Google, Meta, TikTok, LinkedIn, Amazon and ChatGPT Ads. It can change ad accounts, and only with your approval: campaigns are built paused, every change is shown first and read back afterwards.
+skills to use it well. It works with Google Ads, Meta Ads (Facebook and Instagram), LinkedIn Ads, TikTok Ads, Amazon Ads, Walmart Connect, Microsoft Advertising (Bing Ads) and ChatGPT Ads. It can change ad accounts, and only with your approval: campaigns are built paused, every change is shown first and read back afterwards.
 
 ## What's included
 
@@ -20,7 +32,10 @@ skills to use it well. It covers Google, Meta, TikTok, LinkedIn, Amazon and Chat
 
 1. In Perplexity, open **Computer** and choose **Connectors** in the left sidebar.
 2. Choose **+ Custom connector** in the top-right corner.
-3. Enter the name `Adspirer`, a short description, and the MCP server URL `https://mcp.adspirer.com/mcp`.
+3. Enter:
+   - **Name:** `Adspirer Advertising Agents`
+   - **Description:** `Create, manage and optimize ad campaigns on Google Ads, Meta Ads (Facebook and Instagram), LinkedIn Ads, TikTok Ads and Amazon Ads, and get performance reports, ROAS and wasted ad spend analysis.`
+   - **MCP Server URL:** `https://mcp.adspirer.com/mcp`
 4. Tick **I understand custom connectors can introduce risks** and choose **Add**.
 5. Perplexity opens the Adspirer authorization page. Sign in and approve access.
 6. Connect your ad accounts at https://adspirer.ai/connections.
@@ -93,8 +108,8 @@ apply.
 
 ## Status
 
-Built from https://github.com/Adspirer/adspirer-cursor-plugin v1.0.3 on 2026-11-11. Not yet installed or tested in
-Perplexity. Run `node scripts/validate.mjs` after editing.
+Built from https://github.com/Adspirer/adspirer-cursor-plugin v1.0.3 on 2026-11-11. Submitted to
+Perplexity for connector review. Run `node scripts/validate.mjs` after editing.
 
 ## Support
 

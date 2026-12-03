@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Name is now Adspirer Advertising Agents.
+- New description and overview, worded around the platforms and tasks people ask for.
+
 ## 1.0.1
 
 - Connection steps now follow the published guide (Computer → Connectors → + Custom connector).
