@@ -2,7 +2,7 @@
   "name": "Adspirer Advertising Agents",
   "key": "adspirer",
   "host": "perplexity",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Create, manage and optimize ad campaigns on Google Ads, Meta Ads (Facebook and Instagram), LinkedIn Ads, TikTok Ads and Amazon Ads, and get performance reports, ROAS and wasted ad spend analysis.",
   "mcp": {
     "url": "https://mcp.adspirer.com/mcp",
@@ -20,24 +20,34 @@
   "terms": "https://www.adspirer.com/terms",
   "connections": "https://adspirer.ai/connections",
   "skills": [
+    "adspirer-ads-manager-browser",
     "adspirer-agent",
     "adspirer-amazon-ads",
     "adspirer-chatgpt-ads",
+    "adspirer-competitors",
     "adspirer-creative",
+    "adspirer-dashboard",
+    "adspirer-digest",
     "adspirer-docs",
     "adspirer-google-ads",
+    "adspirer-google-analytics",
+    "adspirer-keywords",
     "adspirer-launch",
     "adspirer-linkedin-ads",
     "adspirer-mcp",
     "adspirer-meta-ads",
+    "adspirer-microsoft-ads",
     "adspirer-optimize",
     "adspirer-performance-review",
+    "adspirer-search-console",
     "adspirer-setup",
-    "adspirer-tiktok-ads"
+    "adspirer-tag-manager",
+    "adspirer-tiktok-ads",
+    "adspirer-walmart-ads"
   ],
   "toolsSkill": "adspirer-mcp",
   "derivedFrom": {
-    "repository": "https://github.com/Adspirer/adspirer-cursor-plugin",
-    "version": "1.0.3"
+    "repository": "https://github.com/amekala/ads-mcp",
+    "commit": "24b06b1"
   }
 }

@@ -86,6 +86,15 @@ limited. If a write is blocked, stop — do not retry in a loop.
 
 ## Google
 
+**`audit_conversion_tracking` says "You have N google_ads accounts connected. Please specify..." even though you sent `customer_id`**
+Known bug ([amekala/ads-mcp#41](https://github.com/amekala/ads-mcp/issues/41)). With more than one
+Google Ads account connected, the audit ignores `customer_id` and returns that message. Retry the
+same call once. If it comes back the same, stop. Either ask the user and call
+`switch_primary_account` for the account they name — that changes which account later calls treat
+as active, so confirm first — or read the conversion actions in the Google Ads UI
+(`adspirer-ads-manager-browser`). Do not keep retrying, and do not treat the message as proof that
+tracking is broken.
+
 **"Asset bundle expired"**
 Bundles from `validate_and_prepare_assets` live for **1 hour**. Re-run it and use the fresh bundle.
 
@@ -105,6 +114,9 @@ Every LinkedIn campaign belongs to a campaign group. Pass an existing `campaign_
 ## Quota
 
 **Quota exceeded**
-Show the user the full error message — it contains their upgrade link. Do not route around it, do
-not switch to another tool to get the same data, and never fabricate the numbers. `list_tools`,
-`get_usage_status`, `get_connections_status`, and `start_here` remain free.
+Show the user the full error message — it contains their upgrade link — plus the reset date, and
+suggest upgrading in their Adspirer account. Do not invent a billing URL. Do not route around it,
+do not switch to another tool to get the same data, and never fabricate the numbers. Keep helping
+with work that needs no call. `list_tools`, `get_usage_status`, `get_connections_status`, and
+`start_here` do not draw the monthly quota, but in lean mode you still don't call them again just
+because of that. Check `get_usage_status` at most once per session or day.

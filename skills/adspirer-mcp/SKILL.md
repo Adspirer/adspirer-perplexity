@@ -5,9 +5,10 @@ description: How to call the Adspirer MCP hub correctly — the router two-step 
 
 # Calling the Adspirer MCP hub
 
-Adspirer exposes **20 top-level tools**. Six of them are *routers* that stand in front of
-hundreds of platform tools. Calling a platform tool by its own name does not work — it is not in
-the tool list. Read this before your first tool call.
+Adspirer exposes a small set of **top-level tools**. Platform and product tools sit behind
+*routers*. Calling a platform tool by its own name does not work — it is not in the tool list.
+Read this before your first tool call. The live list wins over the names below: `list_tools` and
+`get_tool_schema` are free.
 
 ## The tool surface
 
@@ -15,7 +16,7 @@ the tool list. Read this before your first tool call.
 
 | Tool | Use it for |
 |---|---|
-| `start_here` | New or unsure user. Free. |
+| `start_here` | New or unsure user, outside lean mode. Does not draw the monthly quota. In lean mode, follow First run in `adspirer-agent` instead of calling this. |
 | `search_tools` | "Which tool does X?" Semantic search over every tool. |
 | `get_tool_schema` | Exact parameters for a tool, before you call it. |
 | `get_connections_status` | Which ad accounts are connected, and their health. Free. |
@@ -23,19 +24,31 @@ the tool list. Read this before your first tool call.
 | `switch_primary_account` | Change which account is active. |
 | `get_campaign_performance` | Google Ads performance. |
 | `get_meta_campaign_performance` | Meta (Facebook/Instagram) performance. |
-| `audit_conversion_tracking` | Conversion-tracking health across platforms. |
+| `audit_conversion_tracking` | Conversion-tracking health for Google, Meta, and LinkedIn. Not Microsoft. |
+| `diagnose_funnel` | Where a conversion path breaks, read-only. Stops at the first broken step. |
+| `competitor_ads_research` | Public competitor ads. Not on the Free plan. |
 | `echo_test` | Connectivity check. Free. |
 
 **These are routers.** Never call their inner tools by name:
 
-`google_ads` · `meta_ads` · `linkedin_ads` · `tiktok_ads` · `amazon_ads` · `chatgpt_ads` ·
-`monitoring_and_reporting` · `community_plugins` · `google_analytics` · `klaviyo`
+`google_ads` · `meta_ads` · `linkedin_ads` · `tiktok_ads` · `amazon_ads` · `walmart_ads` ·
+`microsoft_ads` · `chatgpt_ads` · `monitoring_and_reporting` · `community_plugins`
+
+These appear only when that product is connected:
+
+`google_analytics` · `google_search_console` · `google_tag_manager` · `klaviyo`
+
+Another product router may show up the same way. If you don't see it, it isn't connected — say so
+and point the user at `https://adspirer.ai/connections`. Don't insist the tool exists.
 
 ## The router two-step
 
 Every router takes the same three fields: `action`, `tool_name`, `arguments`.
 
-**Step 1 — discover.** Always first. Never costs quota.
+**Step 1 — discover.** Outside lean mode, do this first. It does not draw the monthly quota. In
+lean mode (`adspirer-agent`), skip `list_tools`, `search_tools`, and `get_tool_schema` when the
+tool name and parameters are already documented in these skills. Ask before a discovery call that
+is only a nice-to-have.
 
 ```json
 { "action": "list_tools" }
@@ -63,6 +76,7 @@ Returns every tool on that platform with its full parameter schema.
   router: `google_ads` with `action: "execute"`, `tool_name: "get_tool_schema"`,
   `arguments: {"tool_names": [...]}`. It returns the same schema. Never stop because it is missing.
 - Never guess a tool name or a parameter. If you are unsure, call `list_tools` or `get_tool_schema`.
+  In lean mode, ask before that call when a skill already names the tool.
 
 ## Finding the right tool
 
@@ -85,6 +99,7 @@ This is the single most common error. **Read the row before you send a budget.**
 | TikTok Ads | account currency (decimal) | `50.0` |
 | LinkedIn Ads | account currency (decimal) | `50.0` |
 | Amazon Ads | account currency (decimal) | `50.0` |
+| Walmart Connect | USD (decimal) | `50.0` |
 | ChatGPT Ads | account currency (decimal) | `50.0` |
 
 **Every platform takes the budget in the account's own currency as a plain decimal — never
@@ -108,6 +123,8 @@ The parameter name differs per platform:
 | TikTok Ads | `advertiser_id` |
 | LinkedIn Ads | `account_id` |
 | Amazon Ads | `profile_id` |
+| Walmart Connect | `advertiser_id` |
+| Microsoft Advertising | `account_id` |
 | ChatGPT Ads | `account_id` |
 
 Send IDs as **strings**, not numbers. Naming an account the user has not connected returns a 403 —
@@ -115,25 +132,52 @@ it never quietly falls back to another account, so do not treat 403 as "try agai
 
 Use `get_connections_status` to see what is connected.
 
+### Conversion-tracking audit
+
+`audit_conversion_tracking` is direct. Send `platform` and the account id as a string
+(`customer_id` on Google). `lookback_days` is 7, 14, 30, 60, or 90. It covers Google, Meta, and
+LinkedIn — not Microsoft. It looks back from today, not over whatever history a performance read
+cached. If that window had no delivery, "no conversions" is not proof the tag is broken. Say the
+window had no delivery.
+
+With more than one Google Ads account connected, the tool can ignore `customer_id` and answer
+"You have N google_ads accounts connected. Please specify..." anyway. Retry the same call once.
+If it fails the same way, don't keep retrying. See the error catalog.
+
+Switching the primary account (`switch_primary_account`) changes which account later calls treat
+as active. That needs its own yes. It is not something you do silently to make an audit run.
+
 ## Quota
 
 Every tool call against a platform costs one call from the user's monthly quota
 (Free 15 · Plus 150 · Pro 600 · Max 3,000).
 
-**Free — call these as much as you need:** `action: "list_tools"` on any router, `start_here`,
+**Free — these do not draw the monthly quota:** `action: "list_tools"` on any router, `start_here`,
 `get_connections_status`, `get_usage_status`, `echo_test`, and everything under `community_plugins`.
 
-Because discovery is free, there is never a reason to guess a tool name to save quota.
+Outside lean mode, discovery is free, so don't guess a tool name to save quota. In lean mode a
+documented name is enough, and every Adspirer call on the first run counts toward the cap of 5,
+including this usage check.
 
-When a user runs out: Plus/Pro/Max monthly plans keep working and bill per extra call; annual plans
-stop at the cap. Show the error message you receive — it carries the upgrade link. Do not work
-around a quota error or invent the data.
+**How often to check.** The first Adspirer call in a session is `get_usage_status`, unless you
+already checked today. After that, count calls yourself. Don't read it before and after each
+step. On Free (15 calls a month), or when fewer than 30 calls remain, follow lean mode in
+`adspirer-agent`: at most 5 calls on the first run, skip discovery when the tool is already
+documented, ask before an optional read, and re-check usage once at the end only if that call
+still fits in the 5.
+
+When a user runs out: say so with the reset date, and suggest upgrading in their Adspirer account.
+Plus/Pro/Max monthly plans keep working and bill per extra call; annual plans stop at the cap.
+Show the error message you receive — it carries the upgrade link. Do not invent a billing URL,
+work around a quota error, or invent the data. Keep helping with work that needs no call.
 
 ## Tools that may not be there
 
-`google_analytics` and `klaviyo` appear only when the user has connected that service. If you don't
-see the tool, the connection is missing — say so and point them at
-`https://adspirer.ai/connections`. Don't insist the tool exists.
+`google_analytics`, `google_search_console`, `google_tag_manager`, and `klaviyo` appear only when
+that product is connected. If you don't see the router, the connection is missing — say so and
+point them at `https://adspirer.ai/connections`. Don't insist the tool exists. `microsoft_ads` is
+a platform router like Google and Meta; a missing performance or keyword tool *inside* it is a
+catalog gap, not a missing connection. `adspirer-microsoft-ads` describes that gap.
 
 ## When something fails
 

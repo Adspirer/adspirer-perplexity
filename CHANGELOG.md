@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Skills re-synced from the current Adspirer skill set (the same source as the Claude plugin).
+- Ten new skills: Microsoft Advertising, Walmart Connect, keyword research, competitor ads,
+  Google Analytics 4, Search Console, Tag Manager, dashboards, digests, and a read-only ads-manager
+  tracking check. 24 skills in total.
+- Existing skills updated, including Amazon Ads, Google Ads, launch, optimize and performance review.
+
 ## 1.0.2
 
 - Name is now Adspirer Advertising Agents.

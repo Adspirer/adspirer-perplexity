@@ -3,17 +3,25 @@ name: adspirer-setup
 description: Set up your brand workspace — connect to Adspirer, scan brand docs, pull campaign data, and create BRAND.md. Use on first time in a new brand folder, or when the user wants to refresh brand context.
 ---
 
-Run the full brand workspace setup. Follow these steps in order:
+Run the full brand workspace setup only when the user asks for it. A first conversation follows
+**First run** in `adspirer-agent` and does not write `BRAND.md` or pull every platform on its own.
+
+In lean mode (Free, or fewer than 30 calls left), the live pull is the one-account snapshot in
+that section. Ask before each extra Adspirer read. Check `get_usage_status` at most once per
+session or day, not before and after each step.
 
 ## Step 1: Connect to Adspirer
 
-Call `get_connections_status` directly.
+Call `get_connections_status` directly. Reuse it if First run already called it this session. Do not
+call `get_usage_status` again if this session already has it.
 
 - **If it works**: continue to step 2.
-- **If the MCP server is not found**: tell the user:
-  "The Adspirer connector isn't connected. Add it in Perplexity under Computer → Connectors → + Custom connector, with the URL `https://mcp.adspirer.com/mcp`, sign in with your Adspirer account, then ask me to run setup again."
-- **If OAuth is triggered**: tell the user a browser window is opening for authentication. Wait for them to confirm, then retry.
-- **If no platforms are connected**: tell the user to connect ad accounts at https://adspirer.ai/connections, then run setup again.
+- **If the MCP server is not found**: the connector is not connected yet. Tell the user to add it
+  in Perplexity under Computer → Connectors → + Custom connector, with the URL
+  `https://mcp.adspirer.com/mcp`, and to sign in with their Adspirer account. Don't invent an install
+  command or a host-specific tool. Wait until they say it is connected.
+- **If OAuth is triggered**: tell the user a browser window is opening for authentication. Wait for them to confirm, then retry `get_connections_status` once.
+- **If no platforms are connected**: tell the user to connect the account they spend the most on at https://adspirer.ai/connections. When they say they are done, call `get_connections_status` once. Do not poll.
 
 ## Step 2: Scan local folder
 
@@ -33,6 +41,9 @@ If the folder is empty, that's fine — we'll build context from Adspirer data a
 
 ## Step 3: Pull live campaign data
 
+In lean mode, do not run this list. Use the one-account snapshot from `adspirer-agent`, then ask
+before each extra read. The calls below are for a workspace the user asked for when calls remain.
+
 Follow `adspirer-mcp` for the call contract. Only these are callable by name; everything else goes
 through its platform router with `{"action": "list_tools"}` then `{"action": "execute", ...}`.
 
@@ -49,6 +60,23 @@ Through the router (`action: "execute"`):
 5. `linkedin_ads` → `get_linkedin_campaign_performance` (lookback_days: 30)
 
 If any tool errors (platform not connected), skip it and note the gap.
+
+Microsoft Advertising, when `microsoft_ads` is connected, has list tools for campaigns and budgets
+and no performance report unless `list_tools` shows one. Record status and budgets. Metrics are
+"not available", not 0. See `adspirer-microsoft-ads`.
+
+If a performance read returns no data, record `freshness_state` and the range that actually has
+data. Don't write 0 for a metric you didn't receive, and don't add a blended conversions or blended
+CPA row across platforms or currencies.
+
+### Business type, before you invent a goal
+
+If the docs and the account don't already say it, ask once what the business is: lead gen or B2B
+sign-up, ecommerce, app installs, calls or local, or awareness. That answer is the primary goal.
+Later tracking checks judge conversion actions against it.
+
+Flag accounts whose names look like test, sandbox, demo, or an end-to-end fixture, and ask which
+are real before you treat their spend as the brand.
 
 ## Step 4: Create BRAND.md
 
@@ -89,9 +117,11 @@ Generate the brand workspace by combining local files + Adspirer data:
 - Min ROAS: [if specified]
 
 ## KPI Targets
-[From docs if available]
-- Primary goal: [leads/sales/awareness/traffic]
+[From docs if available, otherwise from the business type the user confirmed]
+- Business type: [lead gen or B2B sign-up / ecommerce / app installs / calls or local / awareness]
+- Primary goal: [the conversion that matches that type — a lead or sign-up, a purchase, an install, a call]
 - Target metrics: [CTR, CPA, ROAS targets]
+- Accounts left out of scope: [test or sandbox accounts the user excluded, or "none"]
 
 ## Current Performance Snapshot
 [From get_campaign_performance — most recent data]
@@ -198,9 +228,10 @@ End with:
 "Your brand workspace is set up! I've saved everything to BRAND.md.
 Here's what I can help with:
 - Review campaign performance across all platforms
+- Check conversion tracking in the ads manager (read-only) before trusting a CPA
 - Find and fix wasted ad spend
 - Write brand-voice ad copy
-- Create new campaigns
+- Create new campaigns (they stay paused until you say to enable them)
 - Research keywords
 - Set up monitoring and alerts
 
